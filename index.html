@@ -1,0 +1,1293 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>TOOL ĐĂNG VIDEO - Sora Tool</title>
+  
+  <!-- Google Fonts & SheetJS CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-inner: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --insta: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      --tiktok: linear-gradient(135deg, #00f2fe 0%, #4facfe 50%, #fe0979 100%);
+      --unified: linear-gradient(135deg, #ec4899 0%, #8b5cf6 50%, #06b6d4 100%);
+      --success: #10b981;
+      --success-hover: #059669;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shopee: linear-gradient(135deg, #ee4d2d 0%, #ff7337 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 12px; display: flex; justify-content: center; }
+    
+    .app-container {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.15) 0%, rgba(30, 41, 59, 0) 100%);
+      padding: 20px 18px 12px 18px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .stats-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 6px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      width: 0%;
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* CONTROLS SECTION */
+    .controls-card {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .selectors-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .selector-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .selector-box label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+    select {
+      width: 100%;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+    }
+
+    /* PLATFORM TABS */
+    .platform-tabs-wrap {
+      display: flex;
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 3px;
+      border: 1px solid var(--border);
+      min-height: 42px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 4px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active.insta {
+      background: var(--insta);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(220, 39, 67, 0.35);
+    }
+    .tab-btn.active.tiktok {
+      background: #000;
+      color: #fff;
+      border: 1px solid rgba(0, 242, 254, 0.5);
+      box-shadow: 0 4px 12px rgba(0, 242, 254, 0.25);
+    }
+    .tab-btn.active.unified {
+      background: var(--unified);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+      cursor: default;
+    }
+
+    /* ACTIVE PRODUCT PREVIEW */
+    .current-card {
+      margin: 14px 16px 6px 16px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      position: relative;
+    }
+    .current-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .badge-stt {
+      font-size: 14px;
+      font-weight: 800;
+      background: rgba(99, 102, 241, 0.2);
+      color: #818cf8;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(129, 140, 248, 0.3);
+    }
+    .badge-platform {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.08);
+      color: #cbd5e1;
+    }
+    .badge-status {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .badge-status.done {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+    .badge-status.pending {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+    
+    .caption-box {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 10px;
+      color: #e2e8f0;
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 75px;
+      max-height: 120px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .hashtag-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .tag-chip {
+      font-size: 11px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* ACTION BUTTONS GRID */
+    .btn-grid {
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      border: none;
+      outline: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+      grid-column: span 2;
+      padding: 14px;
+      font-size: 15px;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+    .btn-drive {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
+    }
+    .btn-drive:hover { filter: brightness(1.1); }
+    .btn-caption {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+    }
+    .btn-caption:hover { filter: brightness(1.1); }
+    .btn-shopee {
+      background: var(--shopee);
+      box-shadow: 0 4px 12px rgba(238, 77, 45, 0.35);
+    }
+    .btn-shopee:hover { filter: brightness(1.1); }
+    .btn-secondary {
+      background: #334155;
+      color: #cbd5e1;
+    }
+    .btn-secondary:hover {
+      background: #475569;
+      color: #fff;
+    }
+    .btn-excel {
+      background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+      box-shadow: 0 4px 12px rgba(22, 101, 52, 0.35);
+    }
+    .btn-excel:hover { filter: brightness(1.1); }
+
+    /* SEARCH & LIST SECTION */
+    .list-section {
+      padding: 8px 16px 16px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .search-bar-wrap {
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px 10px 36px;
+      font-size: 13px;
+      color: #fff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .chip {
+      background: #0f172a;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .table-container {
+      background: #0f172a;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #1e293b;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      z-index: 2;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      vertical-align: middle;
+    }
+    tr:hover {
+      background: rgba(255,255,255,0.03);
+    }
+    tr.selected {
+      background: rgba(99, 102, 241, 0.15);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #64748b;
+      display: inline-block;
+    }
+    .dot.done {
+      background: #10b981;
+      box-shadow: 0 0 6px #10b981;
+    }
+    .cell-actions {
+      display: flex;
+      gap: 4px;
+    }
+    .btn-mini {
+      background: #334155;
+      border: none;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-mini:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* MODAL / DRAWER FOR HISTORY */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    .modal-header {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .history-time {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* TOAST NOTIFICATION */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--primary);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-title">
+      <span>🎬</span> TOOL ĐĂNG VIDEO
+    </div>
+    <div class="stats-badge" id="statsBadge">
+      <span>📊</span> Đang tải dữ liệu...
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+  </header>
+
+  <!-- PHONE & PLATFORM CONTROLS -->
+  <div class="controls-card">
+    <div class="selectors-row">
+      <div class="selector-box">
+        <label for="phoneSelect">📱 Chọn Phone</label>
+        <select id="phoneSelect"></select>
+      </div>
+
+      <div class="selector-box">
+        <label id="platformLabel">🌐 Nền tảng</label>
+        <div class="platform-tabs-wrap" id="platformTabsContainer">
+          <!-- Dynamic Tabs Injected Here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CURRENT PRODUCT CARD -->
+  <div class="current-card">
+    <div class="current-header">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span class="badge-stt" id="currStt">#---</span>
+        <span style="font-size: 13px; font-weight: 700;" id="currPhone">Phone -</span>
+        <span class="badge-platform" id="currPlatformBadge">Chưa chọn</span>
+      </div>
+      <span class="badge-status pending" id="currStatusBadge">Chưa chọn SP</span>
+    </div>
+
+    <div class="caption-box" id="captionDisplay">Bấm nút "🎲 Random SP" bên dưới để bắt đầu chọn sản phẩm...</div>
+    <div class="hashtag-preview" id="hashtagPreview"></div>
+  </div>
+
+  <!-- BUTTON ACTIONS -->
+  <div class="btn-grid">
+    <button class="btn btn-primary" id="btnRandom">
+      <span>🎲</span> Random SP
+    </button>
+
+    <button class="btn btn-drive" id="btnDrive">
+      <span>📥</span> Link Google Drive
+    </button>
+
+    <button class="btn btn-caption" id="btnCaption">
+      <span>📝</span> Caption (+5 Tag)
+    </button>
+
+    <button class="btn btn-shopee" id="btnShopee">
+      <span>🛒</span> Link Shopee
+    </button>
+
+    <button class="btn btn-secondary" id="btnHistory">
+      <span>📜</span> Lịch Sử
+    </button>
+
+    <button class="btn btn-excel" id="btnExportExcel" style="grid-column: span 2;">
+      <span>📊</span> Xuất File Excel
+    </button>
+  </div>
+
+  <!-- PRODUCT LIST & SEARCH -->
+  <div class="list-section">
+    <div class="search-bar-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Tìm theo STT (#1) hoặc từ khóa...">
+    </div>
+
+    <div class="filter-chips">
+      <div class="chip active" data-filter="all">Tất cả (<span id="countAll">0</span>)</div>
+      <div class="chip" data-filter="pending">Chưa đăng (<span id="countPending">0</span>)</div>
+      <div class="chip" data-filter="done">Đã đăng (<span id="countDone">0</span>)</div>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 28px;">TT</th>
+            <th style="width: 45px;">STT</th>
+            <th>Caption</th>
+            <th style="width: 90px; text-align: right;">Hành động</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- HISTORY MODAL -->
+<div class="modal-overlay" id="historyModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">📜 Lịch Sử Đã Đăng</div>
+      <button class="modal-close" id="btnCloseHistory">&times;</button>
+    </div>
+    <div class="modal-body" id="historyList">
+      <div style="text-align: center; color: var(--text-muted); padding: 20px;">Chưa có lịch sử</div>
+    </div>
+    <div style="padding: 10px 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px;">
+      <button class="btn btn-secondary" id="btnClearHistory" style="padding: 8px 12px; font-size: 12px; width: 100%;">
+        🗑️ Xóa Lịch Sử
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toastMsg"></div>
+
+<script>
+/* ================= RAW PRODUCTS DATA ================= */
+const RAW_PRODUCTS = [{"stt":1,"drive":"https://drive.google.com/file/d/1qjbcIHeAEnOi4FM5x9jQAWZL7ihh_X4M/view?usp=sharing","caption":"Xinh xỉu luôn mấy bà ơi, visual hôm nay thăng hạng hông nè?","shopee":"https://s.shopee.vn/1LeOUKABD9","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":true,"phoneTiktok":"Phone 1","tiktokDone":true},{"stt":2,"drive":"https://drive.google.com/file/d/1b--8NUn67Jk4pgdZj5SoobHXk7YrY5Au/view?usp=drive_link","caption":"Trông có vẻ hơi chói chang quá mức hông mấy nàng ơi hihi?","shopee":"https://s.shopee.vn/5q6nqat33K","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":true,"phoneTiktok":"Phone 1","tiktokDone":true},{"stt":3,"drive":"https://drive.google.com/file/d/15t6ey5alqacwN8V6cd7DSki3GH-ACjie/view?usp=drive_link","caption":"Mấy bà thấy tone này nhìn có ấm áp dễ thương hông nè?","shopee":"https://s.shopee.vn/6AjeFCrmOT","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":true,"phoneTiktok":"Phone 1","tiktokDone":true},{"stt":4,"drive":"https://drive.google.com/file/d/1iilXwbV3gcIh9UD8zkOsknu-HQ-1bI_1/view?usp=drive_link","caption":"Nhìn có toát lên vẻ đẹp tri thức thanh lịch hông mấy bà nè hihi?","shopee":"https://s.shopee.vn/1LeOUKA6w0","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":true,"phoneTiktok":"Phone 1","tiktokDone":true},{"stt":5,"drive":"https://drive.google.com/drive/folders/1cm2E_n0OIagpfdj7tBadKVEUXt9c58Gi?usp=drive_link","caption":"Cưng hết nấc luôn á mấy nàng ơi, chịu sao nổi nè!","shopee":"https://s.shopee.vn/70IlEjobhi","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":6,"drive":"https://drive.google.com/file/d/10vAZTxhXPSYxG6_HUW5aEItb4aaYDRjO/view?usp=drive_link","caption":"Trông có bị cảm giác gượng gạo miếng nào hông mấy bà ơi hihi?","shopee":"https://s.shopee.vn/6VMUdoqRRa","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":7,"drive":"https://drive.google.com/file/d/18EA-Z9kfwt7VrYUmRuW67RdpklvGulAx/view?usp=drive_link","caption":"Mấy nàng thấy phong cách này có nhanh bị chán hông nè?","shopee":"https://s.shopee.vn/2BDVTr6wF7","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":8,"drive":"https://drive.google.com/file/d/1NxFOdDR9CwcDuVMe8xHf7N25rEnHE6rU/view?usp=drive_link","caption":"Đẹp ngẩn ngơ luôn á mấy bà ơi, xao xuyến hông nè hihi!","shopee":"https://s.shopee.vn/903pcPgvNq","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":9,"drive":"https://drive.google.com/file/d/1JM2aOlN3mM1Vnle_x4XI41DNVFcLKIkX/view?usp=drive_link","caption":"Nhìn góc nào cũng thấy thần thái ngút ngàn cưng ha mấy nàng?","shopee":"https://s.shopee.vn/2qTCH54OtB","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":10,"drive":"https://drive.google.com/file/d/1paeg_v95HR6_Nqz3iAVyyKxxveVJnWTe/view?usp=drive_link","caption":"Mấy bà cho xin một nút tim thả thính nha nè hihi!","shopee":"https://s.shopee.vn/40f9fDzxWG","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":11,"drive":"https://drive.google.com/file/d/1GpAGl8dQo_02hfMOI2QNT5siMvTXq-Sb/view?usp=drive_link","caption":"Xinh xuất sắc luôn mấy bà ơi, nhìn là mê liền nè!","shopee":"https://s.shopee.vn/4AyZrWzKBJ","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":12,"drive":"https://drive.google.com/file/d/1JVlnOz83FQw2rZEs4K-b5UV5feTstR0q/view?usp=drive_link","caption":"Trông có vẻ hơi phá cách so với mọi khi hông mấy nàng ơi hihi?","shopee":"https://s.shopee.vn/5fnNeHtc8V","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":13,"drive":"https://drive.google.com/file/d/10_9HDRLwLXJDIR5S6N_54_Ilv5e9BCMW/view?usp=drive_link","caption":"Mấy bà thấy gu này có đủ độ thời thượng chưa nè?","shopee":"https://s.shopee.vn/7prsEGlMji","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":14,"drive":"https://drive.google.com/file/d/1IR9LjDCzwbwk5jc3xXcrSCXv24TdthfE/view?usp=drive_link","caption":"Nhìn có toát lên vẻ kiêu kỳ cuốn hút hông mấy bà nè hihi?","shopee":"https://s.shopee.vn/5q6nqasynW","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":15,"drive":"https://drive.google.com/file/d/1sR-Yr7Moovt0bVVNd_qO_NQjll4x7Tde/view?usp=drive_link","caption":"Cưng xỉu up xỉu down luôn á mấy nàng ơi nè!","shopee":"https://s.shopee.vn/4fuqSRxQAK","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":16,"drive":"https://drive.google.com/file/d/1wYBQsYrHkHmaMHKZd9RJNIQ5xfLMzkhN/view?usp=drive_link","caption":"Trông có bị cảm giác thiếu sức sống hông mấy bà ơi hihi?","shopee":"https://s.shopee.vn/8AUicsk63g","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":17,"drive":"https://drive.google.com/file/d/166sqfWmazldyIKJrJLMaH9NiFldol6Yx/view?usp=drive_link","caption":"Mấy nàng thấy diện kiểu này có năng động tự tin hông nè?","shopee":"https://s.shopee.vn/30mcTO3poY","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":18,"drive":"https://drive.google.com/file/d/10gMhXheworzeUjZXAARFy8MSxgRyGnOt/view?usp=drive_link","caption":"Đẹp ngọt ngào như kẹo bông luôn á mấy bà nè hihi!","shopee":"https://s.shopee.vn/W5HUnE6mN","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":19,"drive":"https://drive.google.com/file/d/1goJbHN9_Kxp-1--ZHC1R_ffUh1q-YK2F/view?usp=drive_link","caption":"Nhìn tổng thể có tạo cảm giác nhẹ tênh cưng xỉu hông mấy nàng?","shopee":"https://s.shopee.vn/1qaf5F924V","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":20,"drive":"https://drive.google.com/file/d/1jwlMJn8Tv5s7NoFgH_9BNogGvrOZN19f/view?usp=drive_link","caption":"Mấy bà chấm độ sành điệu này được điểm 10 hông nè hihi?","shopee":"https://s.shopee.vn/2BDVTr7lOT","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":21,"drive":"https://drive.google.com/file/d/1mPCLsDrcUIKu5zAjZ3kc50woopN1CEiK/view?usp=drive_link","caption":"Xinh ngất ngây luôn mấy bà ơi, mê hông lối thoát nè!","shopee":"https://s.shopee.vn/8pkPQ6hYhk","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":22,"drive":"https://drive.google.com/file/d/1C-Dje1UB0W2J38vOzNZCtUjY9eLujYEn/view?usp=drive_link","caption":"Trông có vẻ hơi kén dáng xíu hông mấy nàng ơi hihi?","shopee":"https://s.shopee.vn/6pzL2QpAlY","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":23,"drive":"https://drive.google.com/file/d/1AJEqVY7uNUF97RDsJ7caKqsf3Jz7arYA/view?usp=drive_link","caption":"Mấy bà thấy tone này có tôn da trắng sáng hông nè?","shopee":"https://s.shopee.vn/LlrIUDzEn","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":24,"drive":"https://drive.google.com/file/d/152LDfRaah7elO15upur1vCnY9a5IFD0l/view?usp=drive_link","caption":"Nhìn có ra vibe cô gái mùa hè rực rỡ hông mấy bà nè hihi?","shopee":"https://s.shopee.vn/1VyUANnmTZ","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":25,"drive":"https://drive.google.com/file/d/1u9MH7e6nK_e53Yy8gKHC9jkpN7WAp-TT/view?usp=drive_link","caption":"Cưng muốn xỉu luôn á mấy nàng ơi, thả tim nha nè!","shopee":"https://s.shopee.vn/2qTrkpzGzl","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 1","instaDone":false,"phoneTiktok":"Phone 1","tiktokDone":false},{"stt":26,"drive":"https://drive.google.com/file/d/15TD5vY7eJvRuYKn7bJv8P_3GMf7cRZsJ/view?usp=drive_link","caption":"Trông có bị cảm giác hơi cứng nhắc hông mấy bà ơi hihi?","shopee":"https://s.shopee.vn/qi7tPC5Dy","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":true,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":27,"drive":"https://drive.google.com/file/d/15TD5vY7eJvRuYKn7bJv8P_3GMf7cRZsJ/view?usp=drive_link","caption":"Mấy nàng có thích kiểu tối giản mà có gu này hông nè?","shopee":"https://s.shopee.vn/gOhh6CiYx","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":true,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":28,"drive":"https://drive.google.com/file/d/1MNlEpOGMB3lmYIJWNpYPOCSyAS4anL7p/view?usp=drive_link","caption":"Đẹp rạng rỡ bất chấp camera thường luôn á mấy bà nè hihi!","shopee":"https://s.shopee.vn/1Vxogd9XsA","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":true,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":29,"drive":"https://drive.google.com/drive/folders/1PPerP9fRPsQ1yksgo07ki8G6hB19JfNn?usp=drive_link","caption":"Nhìn góc nghiêng trông có thanh thoát yêu kiều hông mấy nàng ơi?","shopee":"https://s.shopee.vn/4qEGekwr52","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":30,"drive":"https://drive.google.com/file/d/1iLirNBgvxE2YWdarRItkZefth7Q_a9s8/view?usp=drive_link","caption":"Mấy bà cho xin nhận xét thật lòng nha hihi nè?","shopee":"https://s.shopee.vn/2g9m4m56TR","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":31,"drive":"https://drive.google.com/file/d/1dEEtkj_la4NCdsQ6Z4efYbjUDN_grMaw/view?usp=drive_link","caption":"Xinh xỉu luôn mấy bà ơi, nhìn hoài không chán mắt nè!","shopee":"https://s.shopee.vn/7prsEGlQzu","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":32,"drive":"https://drive.google.com/file/d/1SH7pk4FSfQcEfgkuViMG2-IMjGknf53i/view?usp=drive_link","caption":"Trông có vẻ hơi nhạt nhòa xíu hông mấy nàng ơi hihi?","shopee":"https://s.shopee.vn/1qaf5F8Cv9","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":33,"drive":"https://drive.google.com/file/d/1ZUtDVzcdV8Ve2KLxEIufDhoYsVJvL_jm/view?usp=drive_link","caption":"Mấy bà thấy phong cách này có làm ai đi qua cũng ngoái nhìn hông nè?","shopee":"https://s.shopee.vn/AAFn0YdJ9l","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":34,"drive":"https://drive.google.com/file/d/1mko-dgCdbHLsxEE9dYbIFPUDqPwrJGEd/view?usp=drive_link","caption":"Nhìn có toát lên nét đẹp thanh lịch tự nhiên hông mấy bà nè hihi?","shopee":"https://s.shopee.vn/3LPSs02Z8e","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":35,"drive":"https://drive.google.com/file/d/1gM4QX3farqvQry_uCOEl_vQJucoqhc2c/view?usp=drive_link","caption":"Cưng xỉu luôn á mấy nàng ơi, cho tui xin 10 điểm nè!","shopee":"https://s.shopee.vn/9zwMoFd7Ls","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":36,"drive":"https://drive.google.com/file/d/1Wvv5MV8nHGTFU34ndEQK99T-9195KVrF/view?usp=drive_link","caption":"Trông có bị dìm chiều cao miếng nào hông mấy bà ơi hihi?","shopee":"https://s.shopee.vn/4qEGekwmpN","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":37,"drive":"https://drive.google.com/file/d/13a1pRG3izAuWvGzltnB74vcY9QgwqGA6/view?usp=drive_link","caption":"Mấy nàng thấy gu này có đủ chuẩn để lên hình sống ảo chưa nè?","shopee":"https://s.shopee.vn/20u5HY8OiP","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":38,"drive":"https://drive.google.com/file/d/1AMKrP6acHX9XwuFkWTAZeUTP9P1TMrft/view?usp=drive_link","caption":"Đẹp say đắm lòng người luôn á mấy bà nè hihi!","shopee":"https://s.shopee.vn/60QE2tsLST","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":39,"drive":"https://drive.google.com/file/d/18zDR_1fgbgXi7zhoHGAaTWSykeSmgplM/view?usp=drive_link","caption":"Nhìn có nét gì đó rất thơ và lãng mạn cưng ghê hông mấy nàng?","shopee":"https://s.shopee.vn/3B62fh3CSY","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":40,"drive":"https://drive.google.com/file/d/1rc3wguVi4dOCcB1s8nygNJZucS6VNrnY/view?usp=drive_link","caption":"Mấy bà chấm cho sự tự tin hôm nay điểm mấy nè hihi?","shopee":"https://s.shopee.vn/2g9m4m56US","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":41,"drive":"https://drive.google.com/file/d/1DlJaaclUciGTBElPkuv7H96nzRFRHG3I/view?usp=drive_link","caption":"Xinh lung linh luôn mấy bà ơi, có làm ai xao xuyến hông nè?","shopee":"https://s.shopee.vn/8V7Z1UjeXf","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":42,"drive":"https://drive.google.com/file/d/1H0w1sGLRaogwUv2gZLL5dk9zYml4CAJp/view?usp=drive_link","caption":"Trông có vẻ hơi cầu kỳ quá mức hông mấy nàng ơi hihi?","shopee":"https://s.shopee.vn/5Ar73MvW9T","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":43,"drive":"https://drive.google.com/file/d/1CTmblAF3xdOLTfMVZ6JNzmDiAYoiuPx3/view?usp=drive_link","caption":"Mấy bà thấy tone màu này có đem lại may mắn hông nè?","shopee":"https://s.shopee.vn/5Ar73MvaP8","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":44,"drive":"https://drive.google.com/file/d/1mu0LDbZlzsYkmVV-BX2uPmIva8ypNUSj/view?usp=drive_link","caption":"Nhìn có toát lên vẻ ngoài tràn đầy năng lượng hông mấy bà nè hihi?","shopee":"https://s.shopee.vn/3qLjSv0f7n","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":45,"drive":"https://drive.google.com/file/d/12dbu21EjMP2hvhupKKE_uJTV1Ex-T1uS/view?usp=drive_link","caption":"Cưng muốn rụng tim luôn á mấy nàng ơi nè!","shopee":"https://s.shopee.vn/4LI03pyl6w","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":46,"drive":"https://drive.google.com/file/d/1L4C4tA1dmV1WfjEbLwnby1TGCIFeDmPG/view?usp=drive_link","caption":"Trông có bị cảm giác thiếu tự nhiên hông mấy bà ơi hihi?","shopee":"https://s.shopee.vn/7AcBR2nyLi","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":47,"drive":"https://drive.google.com/file/d/1uyKQNqoC19j7E1orcJwS_3-p_6Bx-T6m/view?usp=drive_link","caption":"Mấy nàng có ưng mắt với phong cách nhẹ nhàng này hông nè?","shopee":"https://s.shopee.vn/6ffuq7psMb","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":48,"drive":"https://drive.google.com/file/d/153_8JAfezmZkmwChAqV3KBFwqFgUKLhT/view?usp=drive_link","caption":"Đẹp mê ly từ đầu đến chân luôn á mấy bà nè hihi!","shopee":"https://s.shopee.vn/2g9m4m52D7","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":49,"drive":"https://drive.google.com/file/d/1vs21tpGV60sDjm53o3cH0eJEkQ9t6w5B/view?usp=drive_link","caption":"Nhìn tổng thể có toát lên thần thái riêng biệt cưng xỉu hông mấy nàng?","shopee":"https://s.shopee.vn/9pcwbweZpn","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":50,"drive":"https://drive.google.com/file/d/15cE37xy8h277rLMWWRT6FQF8N5u8Zco6/view?usp=drive_link","caption":"Mấy bà ơi, thả tim cho diện mạo xinh xắn hôm nay nha hihi!","shopee":"https://s.shopee.vn/3Vit4J1rXF","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":51,"drive":"https://drive.google.com/file/d/1lKClU1uFlYKfBuxCgM7t35waMhWwUVcE/view?usp=drive_link","caption":"Xinh phát hờn luôn mấy bà ơi, nhìn cái là dính liền nè!","shopee":"https://s.shopee.vn/5VTxRyuFTQ","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":52,"drive":"https://drive.google.com/file/d/1TCPpBfpMZFNzvEUGTL3GPG_RzTd3vwac/view?usp=drive_link","caption":"Trông có vẻ hơi điệu đà so với ngày thường hông mấy nàng ơi hihi?","shopee":"https://s.shopee.vn/190tsG0mD","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":53,"drive":"https://drive.google.com/file/d/147h_gjqd5tHpAbW6l61MuIImWvB7AGkl/view?usp=drive_link","caption":"Mấy bà thấy gu này có đủ chuẩn để đi dạo phố cuối tuần chưa nè?","shopee":"https://s.shopee.vn/80BIQZkng0","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":54,"drive":"https://drive.google.com/file/d/1GhtuBSgrGCram9IZdn3eNTEo4PJtyT9m/view?usp=drive_link","caption":"Nhìn có toát lên vẻ đẹp trong trẻo dịu dàng hông mấy bà nè hihi?","shopee":"https://s.shopee.vn/8pkPQ6hYin","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":55,"drive":"https://drive.google.com/file/d/13tq3rppbDmoQULmC8lqvANAMZdvrtVZI/view?usp=drive_link","caption":"Cưng xỉu up xỉu down luôn á mấy nàng ơi, 10 điểm hông nè?","shopee":"https://s.shopee.vn/9pcwbwdkgx","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":56,"drive":"https://drive.google.com/file/d/1fyNBw5VK0yMKaScNK1qpNnHnJ6WnZ-nm/view?usp=drive_link","caption":"Trông có bị cảm giác già dặn trước tuổi hông mấy bà ơi hihi?","shopee":"https://s.shopee.vn/9fJWPdfD9j","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":57,"drive":"https://drive.google.com/file/d/1nfdZ5mnQt3BKtPa6Qij_z60BMvzJdlUD/view?usp=drive_link","caption":"Mấy nàng thấy diện mạo này có đủ sức hút giữa đám đông chưa nè?","shopee":"https://s.shopee.vn/LlrIUEk6J","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":58,"drive":"https://drive.google.com/file/d/1qoujExCljn_ABT-KI2LZBz_wNyUyP2mc/view?usp=drive_link","caption":"Đẹp rực rỡ không cần filter luôn á mấy bà nè hihi!","shopee":"https://s.shopee.vn/9ANFoigI2t","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":59,"drive":"https://drive.google.com/file/d/1CpIrETKN38C8Leds3OhI0PSL9Pwl7WPq/view?usp=drive_link","caption":"Nhìn góc nào cũng thấy dễ thương cưng xỉu hông mấy nàng ơi?","shopee":"https://s.shopee.vn/AKZDCrbqfy","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":60,"drive":"https://drive.google.com/file/d/1StqF3-a8wV-RBDEWAKb2N8E27NgoHLL_/view?usp=drive_link","caption":"Mấy bà chấm cho độ đáng yêu hôm nay điểm mấy nè hihi?","shopee":"https://s.shopee.vn/6ffuq7po6X","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":61,"drive":"https://drive.google.com/file/d/1woJ6Sp6g0DD0pD5PSW0breUI8nv6EBsT/view?usp=drive_link","caption":"Xinh xỉu luôn mấy bà ơi, chịu sao nổi cái vibe này nè!","shopee":"https://s.shopee.vn/BSR6BEYIv","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":62,"drive":"https://drive.google.com/file/d/1Vm4HJgu7vm5cL4yzqtWjJ2Vt8tKd1l24/view?usp=drive_link","caption":"Trông có vẻ hơi kén người nhìn xíu hông mấy nàng ơi hihi?","shopee":"https://s.shopee.vn/qi7tPC0wz","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":63,"drive":"https://drive.google.com/file/d/1BrwoTS9KgTlu1M8GvNDejgnR1wIU8Unn/view?usp=drive_link","caption":"Mấy bà thấy tone này có làm bừng sáng cả khung hình hông nè?","shopee":"https://s.shopee.vn/1BKyI1BZPO","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":64,"drive":"https://drive.google.com/file/d/1oMhqtvSrZ5RU9O4-QNHMOA7jkPKYBvYC/view?usp=drive_link","caption":"Nhìn có toát lên nét đẹp thanh tân tươi mới hông mấy bà nè hihi?","shopee":"https://s.shopee.vn/7prsEGmBt5","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":65,"drive":"https://drive.google.com/file/d/1e3rstQwH6No-37IQhFXzbslMAMQpKIHW/view?usp=drive_link","caption":"Cưng ghê chưa mấy nàng ơi, nhìn thôi là mê rồi nè!","shopee":"https://s.shopee.vn/4fuqSRyFKC","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":66,"drive":"https://drive.google.com/file/d/19eAoVY1SkSvoPO1nPBKRsVG3Ke5h-rMt/view?usp=drive_link","caption":"Trông có bị cảm giác hơi luộm thuộm miếng nào hông mấy bà ơi hihi?","shopee":"https://s.shopee.vn/9V06DKfqUe","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":67,"drive":"https://drive.google.com/file/d/1Ag5Ezi8mnR_NFe2XUkmf0rVuBcIAjoBG/view?usp=drive_link","caption":"Mấy nàng có thích kiểu xuất hiện nhẹ nhàng mà cuốn hút này hông nè?","shopee":"https://s.shopee.vn/2VqLsT5joM","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":68,"drive":"https://drive.google.com/file/d/1xeeH0qEwWBzPiKoe9bf8Y7rrsyfxeAP6/view?usp=drive_link","caption":"Đẹp tinh khôi như sương mai luôn á mấy bà nè hihi!","shopee":"https://s.shopee.vn/4LI03pyl5v","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 2","instaDone":false,"phoneTiktok":"Phone 4","tiktokDone":true},{"stt":69,"drive":"https://drive.google.com/file/d/11zpC9lR46OBQfrG3xyLPOXcxjIs-Huaj/view?usp=drive_link","caption":"Nhìn có nét gì đó yêu kiều thướt tha cưng ghê hông mấy nàng ơi?","shopee":"https://s.shopee.vn/9pcwbwdowU","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":true,"phoneTiktok":"Phone 3","tiktokDone":true},{"stt":70,"drive":"https://drive.google.com/file/d/1YZAKAYwmQQohllc3MAiJwNpJP9c1aqWs/view?usp=drive_link","caption":"Mấy bà cho xin ý kiến xem diện mạo này đạt chuẩn chưa nha hihi nè?","shopee":"https://s.shopee.vn/AAFn0YcTzs","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":true,"phoneTiktok":"Phone 3","tiktokDone":true},{"stt":71,"drive":"https://drive.google.com/file/d/15CV68F0hSc_mWsUTko7RfSGYSoVPdPq-/view?usp=drive_link","caption":"Xinh ngất ngây luôn mấy bà ơi, đốn tim ai chưa nè!","shopee":"https://s.shopee.vn/W5HUnDLsp","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":true,"phoneTiktok":"Phone 3","tiktokDone":true},{"stt":72,"drive":"https://drive.google.com/file/d/1Vfw3nIpi1Hh9iK22PIIPdiz69VxcB-08/view?usp=drive_link","caption":"Trông có vẻ hơi an toàn quá mức hông mấy nàng ơi hihi?","shopee":"https://s.shopee.vn/AKZDCrbqex","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":true,"phoneTiktok":"Phone 3","tiktokDone":true},{"stt":73,"drive":"https://drive.google.com/file/d/1XXWZ2Gp-AG5ljWAxYfMAW460DlkvVsoc/view?usp=drive_link","caption":"Mấy bà thấy phong cách này có dễ gây thương nhớ hông nè?","shopee":"https://s.shopee.vn/7KvbdLnGkb","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":74,"drive":"https://drive.google.com/file/d/1EoPgyzWqwKd6hC2HkZwtx7sZAYDmErg3/view?usp=drive_link","caption":"Nhìn có toát lên vẻ đẹp hiện đại sành điệu hông mấy bà nè hihi?","shopee":"https://s.shopee.vn/2VqLsT5fYA","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":75,"drive":"https://drive.google.com/file/d/1yKGPZxL5RnSpz0q-V23_rfPpjk4HYPUq/view?usp=drive_link","caption":"Cưng muốn xỉu luôn á mấy nàng ơi, chấm điểm liền tay nè!","shopee":"https://s.shopee.vn/2LWvgA6It9","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":76,"drive":"https://drive.google.com/file/d/1A3vfPXPy2I79RGUZo7awvqSCnVKedmrV/view?usp=drive_link","caption":"Trông có bị cảm giác gò bó khó chịu hông mấy bà ơi hihi?","shopee":"https://s.shopee.vn/9V06DKf1Lo","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":77,"drive":"https://drive.google.com/file/d/1TXEKR_UoPXjYQ9VB6Rzy620n-Snhm24d/view?usp=drive_link","caption":"Mấy nàng thấy diện kiểu này đi tiệc nhẹ có chuẩn bài hông nè?","shopee":"https://s.shopee.vn/9pcwbwdkfu","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":78,"drive":"https://drive.google.com/file/d/1dElzipLTi5G9Mzqu1W8_3Xmpdv8dK4k8/view?usp=drive_link","caption":"Đẹp không lối thoát luôn á mấy bà ơi, cưng quá nè hihi!","shopee":"https://s.shopee.vn/30mcTO3lYE","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":79,"drive":"https://drive.google.com/file/d/10N5M_D64ZGKEPOciEaheZTcXgY6edBO-/view?usp=drive_link","caption":"Nhìn từ xa trông có toát lên khí chất nổi bật hông mấy nàng ơi?","shopee":"https://s.shopee.vn/2g9m4m52E8","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":80,"drive":"https://drive.google.com/file/d/1TKemRfFsfDB0sVEJ6jVJ9thIqYSh_wux/view?usp=drive_link","caption":"Mấy bà chấm cho sự chỉn chu này điểm 10 nha hihi nè?","shopee":"https://s.shopee.vn/1LeOUKA6uz","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":81,"drive":"https://drive.google.com/file/d/1VR4ZMkNmpdyBb54Q-eVF1AIUMXb_my1u/view?usp=drive_link","caption":"Xinh mê mẩn luôn mấy bà ơi, nhìn là thấy yêu đời liền nè!","shopee":"https://s.shopee.vn/3qLjSv0arL","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":82,"drive":"https://drive.google.com/file/d/1xKp9WSUnYwwQXNzjziS1LxF4f2y403kO/view?usp=drive_link","caption":"Trông có vẻ hơi đơn điệu một màu hông mấy nàng ơi hihi?","shopee":"https://s.shopee.vn/3LPSs02UsC","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":83,"drive":"https://drive.google.com/file/d/1NswZKbQuc8ezhl9oqoTmx53RMvEUHytG/view?usp=drive_link","caption":"Mấy bà thấy gu này có làm mấy bà muốn thử nghiệm ngay hông nè?","shopee":"https://s.shopee.vn/3g2JGc1ECI","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":84,"drive":"https://drive.google.com/file/d/1qlwGWdvxd8tyqF47JOgC30IfydOppRZg/view?usp=drive_link","caption":"Nhìn có toát lên nét đẹp dịu dàng đoan trang hông mấy bà nè hihi?","shopee":"https://s.shopee.vn/903pcPgvMp","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":85,"drive":"https://drive.google.com/file/d/1G1Ba-vTgCmCi59LpPEjzWFtjLHtI0gbl/view?usp=drive_link","caption":"Cưng xỉu luôn á mấy nàng ơi, thả tim lấy hên nha nè!","shopee":"https://s.shopee.vn/190tsFFtg","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":86,"drive":"https://drive.google.com/file/d/1X4ebWxNGUtE5ijbnujsticoCklF3sNtJ/view?usp=drive_link","caption":"Trông có bị cảm giác chật chội hay nặng nề hông mấy bà ơi hihi?","shopee":"https://s.shopee.vn/80BIQZkjOf","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":87,"drive":"https://drive.google.com/file/d/1px6rKTBbfzdMw6bR2lPAJ1TDsMN1PWxs/view?usp=drive_link","caption":"Mấy nàng thấy phong cách này có toát lên sự phóng khoáng hông nè?","shopee":"https://s.shopee.vn/9Kgg11fegn","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":88,"drive":"https://drive.google.com/file/d/1t2rZUmmlQLSYtUQ4rRFZcYRYiM6-wsB_/view?usp=drive_link","caption":"Đẹp say đắm lòng người luôn á mấy bà nè hihi!","shopee":"https://s.shopee.vn/7fYS1xm04h","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":89,"drive":"https://drive.google.com/file/d/1rKItSz9Q0m0vAEa4KdnnRGCpBMWqXOn3/view?usp=drive_link","caption":"Nhìn góc nghiêng có thấy rõ nét xinh xắn cưng xỉu hông mấy nàng ơi?","shopee":"https://s.shopee.vn/BSR6BEcYj","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":90,"drive":"https://drive.google.com/drive/folders/1xwx_UPE9pStg4ZxuZ0vmm-oJLfbp3d24?usp=drive_link","caption":"Mấy bà cho tui xin một lời nhận xét có tâm nha hihi nè?","shopee":"https://s.shopee.vn/190tsFBcr","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":91,"drive":"https://drive.google.com/file/d/1oWvLaFuiOzrlAHeX5U0irIX_lIFAvjKP/view?usp=drive_link","caption":"Xinh lung linh luôn mấy bà ơi, ưng bụng hết nấc nè!","shopee":"https://s.shopee.vn/AKZDCrbuvf","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":92,"drive":"https://drive.google.com/file/d/10USp_wJStJqKRyb6fb6l_xHYK5bx16Gj/view?usp=drive_link","caption":"Trông có vẻ hơi chững chạc hơn mọi khi hông mấy nàng ơi hihi?","shopee":"https://s.shopee.vn/W5HUnDHby","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":93,"drive":"https://drive.google.com/file/d/1MjOaHPTZauAwNmNNKg4SKlZXprYRHXeP/view?usp=drive_link","caption":"Mấy bà thấy tone này có mang lại cảm giác dễ chịu mát mẻ hông nè?","shopee":"https://s.shopee.vn/9ANFoigI1q","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":94,"drive":"https://drive.google.com/file/d/1qG87aeSLJBGN9ZupXJTvr3FBgN1lufve/view?usp=drive_link","caption":"Nhìn có toát lên vẻ sang trọng quý phái hông mấy bà nè hihi?","shopee":"https://s.shopee.vn/8V7Z1UipNm","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":95,"drive":"https://drive.google.com/file/d/1WgwveF4tDKcT-lA2iHWXhTBYzLmu-gLg/view?usp=drive_link","caption":"Cưng muốn rụng tim luôn á mấy nàng ơi, mê quá nè!","shopee":"https://s.shopee.vn/1qaf5F8Cu6","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":96,"drive":"https://drive.google.com/file/d/1_RAgFrC_6f-gSQ7G5AzOyf70L_g6agWk/view?usp=drive_link","caption":"Trông có bị cảm giác thiếu một chút điểm nhấn hông mấy bà ơi hihi?","shopee":"https://s.shopee.vn/7VF1pemdPc","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":97,"drive":"https://drive.google.com/file/d/1mSVA-BVs7JoccCYQCI-o5MMrEpXtEJWx/view?usp=drive_link","caption":"Mấy nàng có ưng ý với cách xuất hiện ngẫu hứng hôm nay hông nè?","shopee":"https://s.shopee.vn/gOhh6CeGv","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":98,"drive":"https://drive.google.com/file/d/11C5OEYmGdkI36LgouPpksAxBpaDXqC_6/view?usp=drive_link","caption":"Đẹp ngẩn ngơ bất chấp mọi góc nhìn luôn á mấy bà nè hihi!","shopee":"https://s.shopee.vn/2qTCH54T8S","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":99,"drive":"https://drive.google.com/file/d/1mXFzmKn6fS3hfZnGPsZeGSbVqxp79QC7/view?usp=drive_link","caption":"Nhìn tổng thể có tạo nên một vẻ ngoài hoàn hảo cưng xỉu hông mấy nàng?","shopee":"https://s.shopee.vn/9V0lh5eIDw","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 3","instaDone":false,"phoneTiktok":"Phone 3","tiktokDone":false},{"stt":100,"drive":"https://drive.google.com/file/d/10nKMjXoyJF9aZnOkYKpB3-dIlUWYtMdJ/view?usp=drive_link","caption":"Xinh xỉu luôn mấy bà ơi, hôm nay chấm 10 điểm trọn vẹn hông nè hihi?","shopee":"","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":false,"phoneTiktok":"Phone 2","tiktokDone":true},{"stt":101,"drive":"https://drive.google.com/file/d/1a6iiiUfBq4NTjG1l0lbKzvIcYEMq5xMi/view?usp=drive_link","caption":"Xinh ngất ngây luôn mấy bà ơi, mê chữ ê kéo dài nè!","shopee":"https://s.shopee.vn/2BDVTr6wE4","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":true,"phoneTiktok":"Phone 2","tiktokDone":true},{"stt":102,"drive":"https://drive.google.com/file/d/1JzITDOhVsrUM2FJ3eLs6czrHI-4Fs8_u/view?usp=drive_link","caption":"Trông có vẻ hơi kén mắt xíu hông mấy nàng ơi hihi?","shopee":"https://s.shopee.vn/qi7tPC0vw","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":true,"phoneTiktok":"Phone 2","tiktokDone":true},{"stt":103,"drive":"https://drive.google.com/file/d/1O-brUtnp2PCB24OD944xJYI9S05VJ0E-/view?usp=drive_link","caption":"Mấy bà thấy phong cách này có cuốn xỉu hông nè?","shopee":"https://s.shopee.vn/1Vxogd9Ta0","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":true,"phoneTiktok":"Phone 2","tiktokDone":true},{"stt":104,"drive":"https://drive.google.com/file/d/1VE0x54LdwsAWVVtrR_jAqbDCt5MqAPv9/view?usp=drive_link","caption":"Nhìn có toát lên vẻ chanh sả nhẹ nhàng hông mấy nàng nè hihi?","shopee":"https://s.shopee.vn/6AjeFCri7U","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":false,"phoneTiktok":"Phone 2","tiktokDone":false},{"stt":105,"drive":"https://drive.google.com/file/d/1GJDYjzIsI2RyELNqakAw6u4aQ2eqmRL0/view?usp=drive_link","caption":"Cưng xỉu luôn á mấy bà ơi, chấm mấy điểm nè?","shopee":"https://s.shopee.vn/20u5HY7Za4","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":false,"phoneTiktok":"Phone 2","tiktokDone":false},{"stt":106,"drive":"https://drive.google.com/file/d/1ci5W_mSXgzXu__srXotq-l51EslnaefW/view?usp=drive_link","caption":"Mấy nàng có ưng bụng cái vibe kẹo ngọt này hông nè hihi?","shopee":"https://s.shopee.vn/AUsdPAbDJy","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":false,"phoneTiktok":"Phone 2","tiktokDone":false},{"stt":107,"drive":"https://drive.google.com/file/d/125k0J9rccI9V79AyCUuaugUwreTYn0HQ/view?usp=drive_link","caption":"Nhìn góc nghiêng trông ổn áp hông mấy bà ơi?","shopee":"https://s.shopee.vn/8fQzDniC2j","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":false,"phoneTiktok":"Phone 2","tiktokDone":false},{"stt":108,"drive":"https://drive.google.com/file/d/1TehRhEQsShHi7A8GKQwheopcyEGWZ4mo/view?usp=drive_link","caption":"Đẹp mê hồn luôn mấy bà ơi, xỉu up xỉu down chưa hihi?","shopee":"https://s.shopee.vn/8Ko8pBjSil","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":false,"phoneTiktok":"Phone 2","tiktokDone":false},{"stt":109,"drive":"https://drive.google.com/file/d/1X5o97q0uVoXP7tav0YcFs0bGuEICwH0H/view?usp=drive_link","caption":"Trông có bị cảm giác nặng nề hông mấy nàng nè?","shopee":"https://s.shopee.vn/20u5HY7ZZ3","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":false,"phoneTiktok":"Phone 2","tiktokDone":false},{"stt":110,"drive":"https://drive.google.com/file/d/1KsHAdkWeVjl7dr9uopKZL_sHB5-RF24C/view?usp=drive_link","caption":"Mấy bà thấy diện như này có chuẩn bài sống ảo hông hihi?","shopee":"https://s.shopee.vn/9fJWPdeO0t","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":false,"phoneTiktok":"Phone 2","tiktokDone":false},{"stt":111,"drive":"https://drive.google.com/file/d/1izqr_t-cZE_OcCFVuQ3bj_WOEHsYSS74/view?usp=drive_link","caption":"Nhìn có nét gì đó yêu kiều thướt tha cưng ghê hông mấy bà?","shopee":"https://s.shopee.vn/1BKyI1AkG2","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":false,"phoneTiktok":"Phone 2","tiktokDone":false},{"stt":112,"drive":"https://drive.google.com/file/d/19UH60aEnI-jET-_WMzc3dqKfficnyAD8/view?usp=drive_link","caption":"Mấy nàng cho tui xin một nút tim nha nè hihi!","shopee":"https://s.shopee.vn/111Y5iBNb1","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":false,"phoneTiktok":"Phone 2","tiktokDone":false},{"stt":113,"drive":"https://drive.google.com/file/d/1bWIaQk5DZaaChryoKribS0ehgHKDCGNa/view?usp=drive_link","caption":"Xinh rạng ngời không tì vết luôn á mấy bà ơi!","shopee":"https://s.shopee.vn/LlrIUDuwx","hashtag":"#ThoiTrangNu #OutfitHomNay #OOTD #MixAndMatch #GocLamDep #ThoiTrangNuDep #StyleNu #PhoiDoDep #NangTho #XinhMoiNgay #OutfitDiChoi #StyleCoGu #MacDepMoiNgay #ThoiTrangTrendy #OutfitXinh #GuThoiTrang #ThoiTrangHotTrend #FashionForWomen #OOTDVietNam #HoiChiEmMeDep #XinhXiu #PhongCachNu #VisualXinh #SetDoDep #StreetStyleNu #TrendingFashion #MeMacDep #DailyOutfit","phoneInsta":"Phone 4","instaDone":false,"phoneTiktok":"Phone 2","tiktokDone":false}];
+const PHONES_LIST = ["Phone 1","Phone 2","Phone 3","Phone 4"];
+
+/* ================= STATE MANAGEMENT ================= */
+// Tự động khôi phục Phone đã chọn trước đó (reload không bị mất)
+let currentPhone = localStorage.getItem('sora_selected_phone') || (PHONES_LIST[0] || 'Phone 1');
+if (!PHONES_LIST.includes(currentPhone)) {
+  currentPhone = PHONES_LIST[0] || 'Phone 1';
+}
+
+// Nền tảng được chọn cho các Phone tách biệt (Phone 2, Phone 4...)
+let separatePlatform = localStorage.getItem('sora_separate_platform') || 'instagram'; // 'instagram' | 'tiktok'
+
+// Posted state stored separately for Instagram and TikTok
+let postedInsta = JSON.parse(localStorage.getItem('sora_posted_insta') || '{}');
+let postedTiktok = JSON.parse(localStorage.getItem('sora_posted_tiktok') || '{}');
+let postHistory = JSON.parse(localStorage.getItem('sora_history') || '[]');
+
+// Sync initial DONE state from Excel if not previously overridden
+RAW_PRODUCTS.forEach(p => {
+  if (p.instaDone && postedInsta[p.stt] === undefined) postedInsta[p.stt] = true;
+  if (p.tiktokDone && postedTiktok[p.stt] === undefined) postedTiktok[p.stt] = true;
+});
+
+let currentProduct = null;
+let currentCaptionWithTags = '';
+let currentFilter = 'all'; // 'all' | 'pending' | 'done'
+
+/* ================= PHONE & PLATFORM LOGIC ================= */
+// Phone 1 và Phone 3 có Instagram và TikTok giống nhau
+function isUnifiedPhone(phone) {
+  return phone === 'Phone 1' || phone === 'Phone 3';
+}
+
+function getCurrentPlatformMode() {
+  if (isUnifiedPhone(currentPhone)) {
+    return 'both'; // Instagram + Tiktok
+  }
+  return separatePlatform; // 'instagram' | 'tiktok'
+}
+
+function saveState() {
+  localStorage.setItem('sora_selected_phone', currentPhone);
+  localStorage.setItem('sora_separate_platform', separatePlatform);
+  localStorage.setItem('sora_posted_insta', JSON.stringify(postedInsta));
+  localStorage.setItem('sora_posted_tiktok', JSON.stringify(postedTiktok));
+  localStorage.setItem('sora_history', JSON.stringify(postHistory));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toastMsg');
+  t.innerHTML = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => {
+    t.classList.remove('show');
+  }, 2200);
+}
+
+function copyToClipboard(text) {
+  if (!text) return false;
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  }
+  return fallbackCopy(text);
+}
+
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (err) {
+    console.error('Copy failed:', err);
+    return false;
+  }
+}
+
+// Chuyển link Google Drive sang link download trực tiếp
+function getDirectDriveLink(url) {
+  if (!url) return '';
+  const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (match && match[1]) {
+    return 'https://drive.google.com/uc?export=download&id=' + match[1];
+  }
+  return url;
+}
+
+// Trích xuất và chọn ngẫu nhiên 5 hashtag từ cột Hashtag
+function getRandomHashtags(hashtagStr, count = 5) {
+  if (!hashtagStr) return '';
+  const matches = hashtagStr.match(/#[\p{L}\p{N}_]+/gu) || hashtagStr.split(/\s+/).filter(t => t.startsWith('#'));
+  if (!matches || matches.length === 0) return '';
+  const unique = Array.from(new Set(matches.map(t => t.trim())));
+  const shuffled = unique.sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, count).join(' ');
+}
+
+// Lấy danh sách sản phẩm thuộc Phone và Platform hiện tại
+function getActiveProducts() {
+  if (isUnifiedPhone(currentPhone)) {
+    // Phone 1 hoặc Phone 3: cả 2 cột đều là Phone này
+    return RAW_PRODUCTS.filter(p => p.phoneInsta === currentPhone || p.phoneTiktok === currentPhone);
+  } else {
+    // Phone 2, Phone 4...: Lọc theo tab nền tảng đang chọn
+    if (separatePlatform === 'instagram') {
+      return RAW_PRODUCTS.filter(p => p.phoneInsta === currentPhone);
+    } else {
+      return RAW_PRODUCTS.filter(p => p.phoneTiktok === currentPhone);
+    }
+  }
+}
+
+function isProductDone(p) {
+  if (!p) return false;
+  if (isUnifiedPhone(currentPhone)) {
+    // Phone 1, Phone 3: Đã đăng khi CẢ 2 NỀN TẢNG đều Done
+    return !!postedInsta[p.stt] && !!postedTiktok[p.stt];
+  } else {
+    // Phone 2, Phone 4: Kiểm tra riêng biệt từng nền tảng
+    if (separatePlatform === 'instagram') {
+      return !!postedInsta[p.stt];
+    } else {
+      return !!postedTiktok[p.stt];
+    }
+  }
+}
+
+function setProductDone(p, status) {
+  if (!p) return;
+  if (isUnifiedPhone(currentPhone)) {
+    // Phone 1, Phone 3: Đánh dấu Done đồng thời cho CẢ Instagram VÀ Tiktok
+    if (status) {
+      postedInsta[p.stt] = true;
+      postedTiktok[p.stt] = true;
+    } else {
+      delete postedInsta[p.stt];
+      delete postedTiktok[p.stt];
+    }
+  } else {
+    // Phone 2, Phone 4: Đánh dấu riêng cho nền tảng hiện tại
+    if (separatePlatform === 'instagram') {
+      if (status) postedInsta[p.stt] = true;
+      else delete postedInsta[p.stt];
+    } else {
+      if (status) postedTiktok[p.stt] = true;
+      else delete postedTiktok[p.stt];
+    }
+  }
+  saveState();
+}
+
+/* ================= UI RENDERING ================= */
+function initPhoneDropdown() {
+  const select = document.getElementById('phoneSelect');
+  select.innerHTML = '';
+  
+  PHONES_LIST.forEach(phone => {
+    const opt = document.createElement('option');
+    opt.value = phone;
+    opt.textContent = phone;
+    if (phone === currentPhone) opt.selected = true;
+    select.appendChild(opt);
+  });
+
+  select.onchange = (e) => {
+    currentPhone = e.target.value;
+    saveState();
+    renderTabs();
+    updateUI();
+    showToast('📱 Đã chọn ' + currentPhone + ' (Tự động lưu)');
+  };
+}
+
+function renderTabs() {
+  const container = document.getElementById('platformTabsContainer');
+  container.innerHTML = '';
+
+  if (isUnifiedPhone(currentPhone)) {
+    // Phone 1, Phone 3: Chỉ hiển thị 1 Tab gộp Instagram + Tiktok
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn active unified';
+    btn.innerHTML = '✨ 📸 Insta + 🎵 Tiktok';
+    btn.title = 'Phone này chạy chung Instagram và TikTok (Tự động Done cả 2)';
+    container.appendChild(btn);
+  } else {
+    // Phone 2, Phone 4: Hiển thị 2 Tab riêng biệt
+    const btnInsta = document.createElement('button');
+    btnInsta.className = 'tab-btn ' + (separatePlatform === 'instagram' ? 'active insta' : '');
+    btnInsta.innerHTML = '📸 Insta';
+    btnInsta.onclick = () => {
+      separatePlatform = 'instagram';
+      saveState();
+      renderTabs();
+      updateUI();
+      showToast('📸 Đã chuyển sang Instagram (' + currentPhone + ')');
+    };
+
+    const btnTiktok = document.createElement('button');
+    btnTiktok.className = 'tab-btn ' + (separatePlatform === 'tiktok' ? 'active tiktok' : '');
+    btnTiktok.innerHTML = '🎵 Tiktok';
+    btnTiktok.onclick = () => {
+      separatePlatform = 'tiktok';
+      saveState();
+      renderTabs();
+      updateUI();
+      showToast('🎵 Đã chuyển sang TikTok (' + currentPhone + ')');
+    };
+
+    container.appendChild(btnInsta);
+    container.appendChild(btnTiktok);
+  }
+}
+
+function selectProduct(p, generateNewTags = true) {
+  currentProduct = p;
+  const platformBadge = document.getElementById('currPlatformBadge');
+
+  if (!p) {
+    document.getElementById('currStt').textContent = '#---';
+    document.getElementById('currPhone').textContent = currentPhone;
+    document.getElementById('currStatusBadge').textContent = 'Chưa chọn SP';
+    document.getElementById('currStatusBadge').className = 'badge-status pending';
+    document.getElementById('captionDisplay').textContent = 'Bấm nút "🎲 Random SP" để chọn sản phẩm...';
+    document.getElementById('hashtagPreview').innerHTML = '';
+    platformBadge.textContent = isUnifiedPhone(currentPhone) ? 'Insta + Tiktok' : (separatePlatform === 'instagram' ? 'Insta' : 'Tiktok');
+    return;
+  }
+
+  const isDone = isProductDone(p);
+  document.getElementById('currStt').textContent = '#' + p.stt;
+  document.getElementById('currPhone').textContent = currentPhone;
+  
+  if (isUnifiedPhone(currentPhone)) {
+    platformBadge.textContent = '📸 Insta + 🎵 Tiktok';
+  } else {
+    platformBadge.textContent = separatePlatform === 'instagram' ? '📸 Instagram' : '🎵 TikTok';
+  }
+
+  const statusBadge = document.getElementById('currStatusBadge');
+  if (isDone) {
+    statusBadge.textContent = '✅ Đã đăng';
+    statusBadge.className = 'badge-status done';
+  } else {
+    statusBadge.textContent = '⏳ Chưa đăng';
+    statusBadge.className = 'badge-status pending';
+  }
+
+  if (generateNewTags || !currentCaptionWithTags) {
+    const tags = getRandomHashtags(p.hashtag, 5);
+    currentCaptionWithTags = tags ? (p.caption + '\n\n' + tags) : p.caption;
+  }
+
+  document.getElementById('captionDisplay').textContent = currentCaptionWithTags;
+
+  // Hiển thị hashtag preview
+  const tagContainer = document.getElementById('hashtagPreview');
+  tagContainer.innerHTML = '';
+  const tagList = currentCaptionWithTags.match(/#[\p{L}\p{N}_]+/gu) || [];
+  tagList.forEach(t => {
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.textContent = t;
+    tagContainer.appendChild(chip);
+  });
+
+  renderTable();
+}
+
+function updateStatsAndCounters() {
+  const activeList = getActiveProducts();
+  const total = activeList.length;
+  const doneCount = activeList.filter(p => isProductDone(p)).length;
+  const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+  const modeName = isUnifiedPhone(currentPhone) 
+    ? 'Insta + Tiktok' 
+    : (separatePlatform === 'instagram' ? 'Instagram' : 'TikTok');
+
+  document.getElementById('statsBadge').innerHTML = 
+    '<span>📊</span> ' + currentPhone + ' (' + modeName + '): Đã đăng ' + doneCount + '/' + total + ' SP (' + percent + '%)';
+  document.getElementById('progressBar').style.width = percent + '%';
+
+  // Counts for filter chips
+  document.getElementById('countAll').textContent = total;
+  document.getElementById('countPending').textContent = total - doneCount;
+  document.getElementById('countDone').textContent = doneCount;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+
+  const activeList = getActiveProducts();
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+  const filtered = activeList.filter(p => {
+    const done = isProductDone(p);
+    if (currentFilter === 'pending' && done) return false;
+    if (currentFilter === 'done' && !done) return false;
+    if (q) {
+      const matchStt = ('#' + p.stt).toLowerCase() === q || String(p.stt) === q;
+      const matchCap = p.caption.toLowerCase().includes(q);
+      return matchStt || matchCap;
+    }
+    return true;
+  });
+
+  filtered.forEach(p => {
+    const done = isProductDone(p);
+    const isSelected = currentProduct && currentProduct.stt === p.stt;
+    const tr = document.createElement('tr');
+    if (isSelected) tr.className = 'selected';
+
+    tr.innerHTML = `
+      <td><span class="dot ${done ? 'done' : ''}"></span></td>
+      <td><strong>#${p.stt}</strong></td>
+      <td>
+        <div style="font-weight:600; max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+          ${p.caption}
+        </div>
+      </td>
+      <td style="text-align: right;">
+        <div class="cell-actions" style="justify-content: flex-end;">
+          <button class="btn-mini" onclick="onSelectFromTable(${p.stt})">${isSelected ? 'Đang xem' : 'Chọn'}</button>
+          <button class="btn-mini" style="background:${done ? '#b91c1c' : '#047857'}" onclick="onToggleStatusFromTable(${p.stt})">
+            ${done ? 'Hủy' : 'Xong'}
+          </button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyList');
+  if (!postHistory || postHistory.length === 0) {
+    container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px;">Chưa có lịch sử đăng video</div>';
+    return;
+  }
+
+  container.innerHTML = '';
+  postHistory.forEach((h, idx) => {
+    const div = document.createElement('div');
+    div.className = 'history-item';
+    div.innerHTML = `
+      <div>
+        <div style="font-weight: 700; color: #fff;">
+          #${h.stt} - ${h.platformMode} (${h.phone})
+        </div>
+        <div class="history-time">${h.time}</div>
+      </div>
+      <button class="btn-mini" onclick="reSelectFromHistory(${h.stt})">Xem lại</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function updateUI() {
+  updateStatsAndCounters();
+  
+  // Kiểm tra xem sản phẩm hiện tại có thuộc Phone & Platform này không
+  const activeList = getActiveProducts();
+  const stillInList = currentProduct && activeList.some(p => p.stt === currentProduct.stt);
+  
+  if (!stillInList) {
+    const firstUnposted = activeList.find(p => !isProductDone(p));
+    selectProduct(firstUnposted || activeList[0] || null, true);
+  } else {
+    selectProduct(currentProduct, false);
+  }
+  
+  renderTable();
+}
+
+/* ================= EVENT HANDLERS ================= */
+
+// Filter Chips
+document.querySelectorAll('.filter-chips .chip').forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll('.filter-chips .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.getAttribute('data-filter');
+    renderTable();
+  };
+});
+
+// Search input
+document.getElementById('searchInput').oninput = renderTable;
+
+// Nút 🎲 RANDOM SP
+document.getElementById('btnRandom').onclick = () => {
+  const activeList = getActiveProducts();
+  const unpostedList = activeList.filter(p => !isProductDone(p));
+
+  if (activeList.length === 0) {
+    showToast('⚠️ Không có sản phẩm nào cho ' + currentPhone);
+    return;
+  }
+
+  const modeName = isUnifiedPhone(currentPhone) 
+    ? 'Instagram & TikTok' 
+    : (separatePlatform === 'instagram' ? 'Instagram' : 'TikTok');
+
+  if (unpostedList.length === 0) {
+    showToast('🎉 Đã đăng HẾT tất cả sản phẩm của ' + currentPhone + ' (' + modeName + ')!');
+    const randomAny = activeList[Math.floor(Math.random() * activeList.length)];
+    selectProduct(randomAny, true);
+    return;
+  }
+
+  const picked = unpostedList[Math.floor(Math.random() * unpostedList.length)];
+  selectProduct(picked, true);
+  showToast('🎲 Đã chọn ngẫu nhiên SP #' + picked.stt);
+};
+
+// Nút 📥 LINK GOOGLE DRIVE (Tải trực tiếp & Đánh dấu đã đăng)
+document.getElementById('btnDrive').onclick = () => {
+  if (!currentProduct) {
+    showToast('⚠️ Vui lòng nhấn "Random SP" hoặc chọn sản phẩm trước!');
+    return;
+  }
+
+  const directUrl = getDirectDriveLink(currentProduct.drive);
+  if (!directUrl) {
+    showToast('⚠️ Không có link Google Drive cho sản phẩm này!');
+    return;
+  }
+
+  // Mở link download trực tiếp
+  window.open(directUrl, '_blank');
+
+  // Tự động đánh dấu ĐÃ ĐĂNG
+  setProductDone(currentProduct, true);
+
+  // Thêm vào lịch sử
+  const now = new Date();
+  const timeStr = now.toLocaleDateString('vi-VN') + ' ' + now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  const platformLabel = isUnifiedPhone(currentPhone) 
+    ? '📸 Insta + 🎵 Tiktok' 
+    : (separatePlatform === 'instagram' ? '📸 Insta' : '🎵 Tiktok');
+
+  postHistory.unshift({
+    stt: currentProduct.stt,
+    platformMode: platformLabel,
+    phone: currentPhone,
+    time: timeStr
+  });
+  if (postHistory.length > 100) postHistory.pop();
+  saveState();
+
+  updateUI();
+  selectProduct(currentProduct, false);
+
+  const doneNotice = isUnifiedPhone(currentPhone)
+    ? '✅ Đã tải video & Done cả Instagram + Tiktok #' + currentProduct.stt
+    : '✅ Đã tải video & Done #' + currentProduct.stt + ' (' + (separatePlatform === 'instagram' ? 'Insta' : 'Tiktok') + ')';
+
+  showToast(doneNotice);
+};
+
+// Nút 📝 CAPTION (+ 5 Hashtag ngẫu nhiên)
+document.getElementById('btnCaption').onclick = () => {
+  if (!currentProduct) {
+    showToast('⚠️ Vui lòng nhấn "Random SP" hoặc chọn sản phẩm trước!');
+    return;
+  }
+
+  // Tái tạo lại 5 hashtag ngẫu nhiên mới nếu bấm lại
+  const tags = getRandomHashtags(currentProduct.hashtag, 5);
+  currentCaptionWithTags = tags ? (currentProduct.caption + '\n\n' + tags) : currentProduct.caption;
+  selectProduct(currentProduct, false);
+
+  copyToClipboard(currentCaptionWithTags);
+  showToast('📋 Đã copy Caption + 5 Hashtag ngẫu nhiên!');
+};
+
+// Nút 🛒 LINK SHOPEE
+document.getElementById('btnShopee').onclick = () => {
+  if (!currentProduct) {
+    showToast('⚠️ Vui lòng nhấn "Random SP" hoặc chọn sản phẩm trước!');
+    return;
+  }
+  if (!currentProduct.shopee) {
+    showToast('⚠️ Sản phẩm này chưa có link Shopee!');
+    return;
+  }
+
+  copyToClipboard(currentProduct.shopee);
+  showToast('🛒 Đã copy Link Shopee: ' + currentProduct.shopee);
+};
+
+// Nút 📜 LỊCH SỬ
+const historyModal = document.getElementById('historyModal');
+document.getElementById('btnHistory').onclick = () => {
+  renderHistory();
+  historyModal.classList.add('open');
+};
+document.getElementById('btnCloseHistory').onclick = () => {
+  historyModal.classList.remove('open');
+};
+historyModal.onclick = (e) => {
+  if (e.target === historyModal) historyModal.classList.remove('open');
+};
+
+document.getElementById('btnClearHistory').onclick = () => {
+  if (confirm('Bạn có chắc chắn muốn xóa toàn bộ lịch sử đăng?')) {
+    postHistory = [];
+    saveState();
+    renderHistory();
+    showToast('🗑️ Đã xóa sạch lịch sử');
+  }
+};
+
+// Nút 📊 XUẤT FILE EXCEL
+document.getElementById('btnExportExcel').onclick = () => {
+  try {
+    showToast('⏳ Đang tạo file Excel cập nhật...');
+    
+    // Header chuẩn theo đúng format gốc
+    const headers = [
+      'STT',
+      'Link Google Drive',
+      'Caption',
+      'Link Shopee',
+      'Hashtag',
+      'Phone',
+      'Instagram',
+      'Phone',
+      'Tiktok'
+    ];
+
+    const dataRows = [headers];
+
+    RAW_PRODUCTS.forEach(p => {
+      const isInsta = !!postedInsta[p.stt];
+      const isTiktok = !!postedTiktok[p.stt];
+
+      dataRows.push([
+        p.stt,
+        p.drive,
+        p.caption,
+        p.shopee,
+        p.hashtag,
+        p.phoneInsta,
+        isInsta ? 'DONE' : '',
+        p.phoneTiktok,
+        isTiktok ? 'DONE' : ''
+      ]);
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(dataRows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'LinkVideo');
+
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
+    const fileName = 'SoraVideo_Updated_' + dateStr + '.xlsx';
+
+    XLSX.writeFile(wb, fileName);
+    showToast('🎉 Đã xuất thành công file ' + fileName);
+  } catch (err) {
+    console.error('Export error:', err);
+    showToast('❌ Lỗi khi xuất Excel: ' + err.message);
+  }
+};
+
+// Functions exposed to window for inline onclicks
+window.onSelectFromTable = (stt) => {
+  const p = RAW_PRODUCTS.find(x => x.stt === stt);
+  if (p) selectProduct(p, true);
+};
+
+window.onToggleStatusFromTable = (stt) => {
+  const p = RAW_PRODUCTS.find(x => x.stt === stt);
+  if (!p) return;
+  const currentStatus = isProductDone(p);
+  setProductDone(p, !currentStatus);
+  updateUI();
+  showToast((!currentStatus ? '✅ Đã đánh dấu XONG #' : '⏳ Đã hủy dấu #') + stt);
+};
+
+window.reSelectFromHistory = (stt) => {
+  const p = RAW_PRODUCTS.find(x => x.stt === stt);
+  if (p) {
+    historyModal.classList.remove('open');
+    selectProduct(p, true);
+  }
+};
+
+/* ================= INITIALIZATION ================= */
+initPhoneDropdown();
+renderTabs();
+updateUI();
+
+</script>
+
+</body>
+</html>
